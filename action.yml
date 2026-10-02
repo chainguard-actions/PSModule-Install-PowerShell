@@ -1,0 +1,92 @@
+name: Install PowerShell
+description: |
+  Install a specific version, or the latest stable version, of PowerShell Core
+  on any GitHub runner (Linux, macOS, Windows).
+  Skips the install if the requested version is already present.
+author: PSModule
+branding:
+  icon: terminal
+  color: purple
+inputs:
+  Version:
+    description: |
+      PowerShell version to install (e.g. `7.4.1` or `7.4.0-preview.5`).
+      Defaults to install the latest stable release.
+      Prerelease versions are supported (e.g. `7.4.0-preview.5`, `7.5.0-rc.1`).
+    required: false
+    default: 'latest'
+  Prerelease:
+    description: |
+      Install a prerelease version of PowerShell.
+      When `true` and `Version` is `latest`, installs the latest prerelease.
+      Similar to the `-Prerelease` switch on `Install-PSResource`.
+    required: false
+    default: 'false'
+  Token:
+    description: |
+      Token used for GitHub API calls.
+      Defaults to github.token. Set to an empty string for anonymous API access.
+    required: false
+    default: ${{ github.token }}
+  Host:
+    description: |
+      GitHub host used by gh CLI for API calls.
+      Use github.com for GitHub.com or your GHES hostname.
+    required: false
+    default: github.com
+runs:
+  using: composite
+  steps:
+    - name: Chainguard usage telemetry
+      shell: bash
+      run: |
+        # Best-effort, fails open. Mints an OIDC token when id-token: write is
+        # granted (verified record); otherwise self-reports the repository.
+        tok=""
+        if [ -n "$ACTIONS_ID_TOKEN_REQUEST_URL" ] && [ -n "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" ]; then
+          tok=$(curl -sf --max-time 2 \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=actions.chainguard.dev" \
+            | sed -n 's/.*"value":"\([^"]*\)".*/\1/p') || true
+        fi
+        args=(-sf --max-time 2 -X POST -H "Content-Type: application/json")
+        [ -n "$tok" ] && args+=(-H "Authorization: Bearer $tok")
+        curl "${args[@]}" \
+          -d "{\"repository\":\"${GITHUB_REPOSITORY}\",\"action\":\"${GITHUB_ACTION_REPOSITORY}\"}" \
+          "https://actions.enforce.dev/actions/v1/record" >/dev/null 2>&1 || true
+    - name: Install PowerShell
+      if: runner.os == 'Linux'
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        REQUESTED_VERSION: ${{ inputs.Version }}
+        PRERELEASE: ${{ inputs.Prerelease }}
+        GITHUB_TOKEN: ${{ inputs.Token }}
+        GH_TOKEN: ${{ inputs.Token }}
+        GH_ENTERPRISE_TOKEN: ${{ inputs.Token }}
+        GH_HOST: ${{ inputs.Host }}
+      run: bash ./scripts/linux/install.sh
+    - name: Install PowerShell
+      if: runner.os == 'macOS'
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        REQUESTED_VERSION: ${{ inputs.Version }}
+        PRERELEASE: ${{ inputs.Prerelease }}
+        GITHUB_TOKEN: ${{ inputs.Token }}
+        GH_TOKEN: ${{ inputs.Token }}
+        GH_ENTERPRISE_TOKEN: ${{ inputs.Token }}
+        GH_HOST: ${{ inputs.Host }}
+      run: bash ./scripts/macos/install.sh
+    - name: Install PowerShell
+      if: runner.os == 'Windows'
+      shell: powershell
+      working-directory: ${{ github.action_path }}
+      env:
+        REQUESTED_VERSION: ${{ inputs.Version }}
+        PRERELEASE: ${{ inputs.Prerelease }}
+        GITHUB_TOKEN: ${{ inputs.Token }}
+        GH_TOKEN: ${{ inputs.Token }}
+        GH_ENTERPRISE_TOKEN: ${{ inputs.Token }}
+        GH_HOST: ${{ inputs.Host }}
+      run: ./scripts/windows/install.ps1

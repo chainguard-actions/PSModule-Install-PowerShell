@@ -1,0 +1,43 @@
+name: Test specific version installation
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install PowerShell specific version
+        id: action
+        uses: .
+        with:
+          Version: '7.4.7'
+          Prerelease: 'false'
+
+      - name: Assert PowerShell 7.4.7 is installed
+        run: |
+          echo "Checking that pwsh is available..."
+          if ! command -v pwsh > /dev/null 2>&1; then
+            echo "FAIL: pwsh command not found after installation"
+            exit 1
+          fi
+          echo "PASS: pwsh is available"
+
+          echo "Checking installed PowerShell version..."
+          INSTALLED=$(pwsh -NoLogo -NoProfile -Command '$PSVersionTable.PSVersion.ToString()' 2>/dev/null)
+          echo "Installed version: $INSTALLED"
+          if [ "$INSTALLED" != "7.4.7" ]; then
+            echo "FAIL: Expected version '7.4.7' but got '$INSTALLED'"
+            exit 1
+          fi
+          echo "PASS: PowerShell 7.4.7 is installed"
+
+      - name: Assert PowerShell can run a simple command
+        run: |
+          RESULT=$(pwsh -NoLogo -NoProfile -Command '1 + 1' 2>/dev/null)
+          echo "Result: $RESULT"
+          if [ "$RESULT" != "2" ]; then
+            echo "FAIL: Expected '2' but got '$RESULT'"
+            exit 1
+          fi
+          echo "PASS: PowerShell arithmetic works"
