@@ -9,9 +9,9 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 
 ## Versions
 
-| Version | Tag | Upstream commit |
-|---------|-----|-----------------|
-| v1.2.0 | [`v1.2.0`](https://github.com/chainguard-actions/PSModule-Install-PowerShell/tree/v1.2.0) | [`159c292`](https://github.com/PSModule/Install-PowerShell/commit/159c2929fac34e3c7fc55d75e8997fb27fc7f75a) |
+| Version | Tag | Upstream commit | Hardening report |
+|---------|-----|-----------------|------------------|
+| v1.2.0 | [`v1.2.0`](https://github.com/chainguard-actions/PSModule-Install-PowerShell/tree/v1.2.0) | [`159c292`](https://github.com/PSModule/Install-PowerShell/commit/159c2929fac34e3c7fc55d75e8997fb27fc7f75a) | [`HARDENING.md`](https://github.com/chainguard-actions/PSModule-Install-PowerShell/blob/v1.2.0/HARDENING.md) |
 
 ## Privacy
 
