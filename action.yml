@@ -7,6 +7,7 @@ author: PSModule
 branding:
   icon: terminal
   color: purple
+
 inputs:
   Version:
     description: |
@@ -34,6 +35,9 @@ inputs:
       Use github.com for GitHub.com or your GHES hostname.
     required: false
     default: github.com
+
+
+
 runs:
   using: composite
   steps:
@@ -66,6 +70,7 @@ runs:
         GH_ENTERPRISE_TOKEN: ${{ inputs.Token }}
         GH_HOST: ${{ inputs.Host }}
       run: bash ./scripts/linux/install.sh
+
     - name: Install PowerShell
       if: runner.os == 'macOS'
       shell: bash
@@ -78,6 +83,7 @@ runs:
         GH_ENTERPRISE_TOKEN: ${{ inputs.Token }}
         GH_HOST: ${{ inputs.Host }}
       run: bash ./scripts/macos/install.sh
+
     - name: Install PowerShell
       if: runner.os == 'Windows'
       shell: powershell
